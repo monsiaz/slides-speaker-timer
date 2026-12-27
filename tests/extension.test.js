@@ -1,68 +1,18 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
-import { setTimeout } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { barStyle, button, launchWithExtension, openDeck, saved, slide, time } from './browser.js';
 
-const EXTENSION = fileURLToPath(new URL('../extension', import.meta.url));
-const SLIDESHOW = readFileSync(new URL('fixtures/slideshow.html', import.meta.url), 'utf8');
-const DECK = 'https://docs.google.com/presentation/d/test';
-
-let browser;
-let extensionId;
+let extension;
 let deck;
 
-async function waitForInstall() {
-  const worker = browser.serviceWorkers()[0] ?? (await browser.waitForEvent('serviceworker'));
-  const settingsUrl = new URL('settings.html', worker.url()).href;
-  while (!browser.pages().some((page) => page.url() === settingsUrl)) await setTimeout(50);
-  return new URL(worker.url()).host;
-}
-
-async function openDeck(path = '/present') {
-  const page = await browser.newPage();
-  await page.goto(DECK + path);
-  await page.locator('slides-speaker-timer').waitFor({ state: 'attached' });
-  return page;
-}
-
-async function openSettings() {
-  const page = await browser.newPage();
-  await page.goto(`chrome-extension://${extensionId}/settings.html`);
-  await page.locator('#themes button').first().waitFor();
-  return page;
-}
-
-const slide = (page) => page.locator('#slide').textContent();
-const time = (page) => page.locator('slides-speaker-timer .time').textContent();
-const button = (page, name) => page.locator('slides-speaker-timer').getByRole('button', { name });
-const barStyle = (page, property) =>
-  page.locator('slides-speaker-timer .bar').evaluate((bar, name) => getComputedStyle(bar)[name], property);
-const saved = (page) => page.getByRole('status').filter({ hasText: 'Saved' }).waitFor();
-
 before(async () => {
-  browser = await chromium.launchPersistentContext('', {
-    channel: 'chromium',
-    viewport: { width: 1280, height: 720 },
-    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
-  });
-  browser.setDefaultTimeout(4000);
-  await browser.route('https://docs.google.com/**', (route) =>
-    route.fulfill({ contentType: 'text/html', body: SLIDESHOW }),
-  );
-  extensionId = await waitForInstall();
+  extension = await launchWithExtension();
 });
 
-after(() => browser.close());
+after(() => extension.browser.close());
 
 beforeEach(async () => {
-  const settings = await openSettings();
-  await settings.evaluate(() => chrome.storage.sync.clear());
-  for (const page of browser.pages()) if (page !== settings) await page.close();
-  deck = await openDeck();
-  await deck.locator('slides-speaker-timer').waitFor();
-  await settings.close();
+  deck = await extension.openCleanDeck();
 });
 
 test('shows a stopped 5:00 in the top right corner of the slideshow', async () => {
@@ -73,7 +23,7 @@ test('shows a stopped 5:00 in the top right corner of the slideshow', async () =
 });
 
 test('stays hidden in the editor', async () => {
-  const editor = await openDeck('/edit');
+  const editor = await openDeck(extension.browser, '/edit');
   await editor.waitForTimeout(600);
   assert.equal(await editor.locator('slides-speaker-timer').isVisible(), false);
 });
@@ -122,12 +72,12 @@ test('is drawn above an element in full screen', async () => {
 });
 
 test('a theme and a colour chosen in the settings reach an open deck', async () => {
-  const settings = await openSettings();
+  const settings = await extension.openSettings();
   await settings.getByRole('button', { name: 'Ocean' }).click();
   await saved(settings);
   await deck.waitForTimeout(300);
   assert.equal(await barStyle(deck, 'backgroundColor'), 'rgb(11, 60, 93)');
-  await settings.getByText('Your own colours').click();
+  await settings.getByText('Your own colours and font').click();
   await settings.getByLabel('Background', { exact: true }).fill('#7a1fa2');
   await settings.waitForTimeout(300);
   assert.equal(await barStyle(deck, 'backgroundColor'), 'rgb(122, 31, 162)');
@@ -135,9 +85,9 @@ test('a theme and a colour chosen in the settings reach an open deck', async () 
 });
 
 test('duration, font, size and corner are applied and kept after a reload', async () => {
-  const settings = await openSettings();
+  const settings = await extension.openSettings();
   await settings.getByRole('button', { name: '3 min' }).click();
-  await settings.getByText('Your own colours').click();
+  await settings.getByText('Your own colours and font').click();
   await settings.getByLabel('Font').fill('Georgia');
   await settings.getByLabel('Size').fill('60');
   await settings.getByLabel('Position').selectOption('bottom-left');
@@ -154,7 +104,7 @@ test('duration, font, size and corner are applied and kept after a reload', asyn
 
 test('changing the look does not stop a running countdown', async () => {
   await button(deck, 'Start').click();
-  const settings = await openSettings();
+  const settings = await extension.openSettings();
   await settings.getByRole('button', { name: 'Paper' }).click();
   await settings.waitForTimeout(1500);
   assert.match(await time(deck), /^4:5\d$/);
@@ -162,9 +112,9 @@ test('changing the look does not stop a running countdown', async () => {
 });
 
 test('an invalid value is not saved', async () => {
-  const settings = await openSettings();
+  const settings = await extension.openSettings();
   await settings.getByLabel('Other, in minutes').fill('0');
-  await settings.getByText('Your own colours').click();
+  await settings.getByText('Your own colours and font').click();
   await settings.getByLabel('Font').fill('x"; color: red');
   await settings.getByLabel('Position').selectOption('top-left');
   await saved(settings);
@@ -175,7 +125,7 @@ test('an invalid value is not saved', async () => {
 });
 
 test('restores the defaults', async () => {
-  const settings = await openSettings();
+  const settings = await extension.openSettings();
   await settings.getByRole('button', { name: 'Contrast' }).click();
   await settings.getByLabel('Other, in minutes').fill('12');
   await settings.getByRole('button', { name: 'Restore defaults' }).click();
@@ -186,7 +136,7 @@ test('restores the defaults', async () => {
 });
 
 test('the settings fit a popup: no sideways scroll, footer in reach', async () => {
-  const popup = await openSettings();
+  const popup = await extension.openSettings();
   await popup.setViewportSize({ width: 400, height: 600 });
   const page = await popup.evaluate(() => [
     document.documentElement.scrollWidth,

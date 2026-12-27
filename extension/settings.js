@@ -38,9 +38,16 @@ export const THEMES = {
 
 export const CORNERS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
 
+export const MODES = ['countdown', 'stopwatch', 'clock'];
+
 export const DEFAULTS = {
+  mode: 'countdown',
   minutes: 5,
   warningSeconds: 60,
+  autostart: false,
+  eachSlide: false,
+  sound: false,
+  progress: false,
   corner: 'top-right',
   size: 40,
   radius: 12,
@@ -52,9 +59,16 @@ const within = (min, max) => (value) => typeof value === 'number' && value >= mi
 const matching = (pattern) => (value) => typeof value === 'string' && pattern.test(value);
 const colour = matching(/^#[0-9a-f]{6}$/i);
 
+const isBoolean = (value) => typeof value === 'boolean';
+
 const RULES = {
+  mode: (value) => MODES.includes(value),
   minutes: within(0.5, 180),
   warningSeconds: within(0, 3600),
+  autostart: isBoolean,
+  eachSlide: isBoolean,
+  sound: isBoolean,
+  progress: isBoolean,
   corner: (value) => CORNERS.includes(value),
   size: within(20, 120),
   radius: within(0, 60),
@@ -77,3 +91,17 @@ export const loadSettings = async () => withDefaults(await chrome.storage.sync.g
 
 export const onSettingsChange = (listener) =>
   chrome.storage.sync.onChanged.addListener(async () => listener(await loadSettings()));
+
+const isFraction = within(0, 1);
+
+export async function loadPlace() {
+  const { place } = await chrome.storage.local.get('place');
+  return isFraction(place?.x) && isFraction(place?.y) ? place : null;
+}
+
+export const savePlace = (place) => chrome.storage.local.set({ place });
+
+export const forgetPlace = () => chrome.storage.local.remove('place');
+
+export const onPlaceChange = (listener) =>
+  chrome.storage.local.onChanged.addListener(async () => listener(await loadPlace()));

@@ -1,13 +1,16 @@
 import { isRunning, readCountdown } from './countdown.js';
 
 const STYLE = `
-  .bar { all: initial; display: inline-flex; align-items: center; gap: .1em; padding: .15em .2em .15em .4em; border-radius: var(--radius); background: var(--background); color: var(--text); box-shadow: 0 4px 20px #0006; font: 700 var(--size)/1 var(--font), 'Arial Narrow', sans-serif; user-select: none; }
+  .bar { all: initial; position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .1em; padding: .15em .2em .15em .4em; border-radius: var(--radius); background: var(--background); color: var(--text); box-shadow: 0 4px 20px #0006; font: 700 var(--size)/1 var(--font), 'Arial Narrow', sans-serif; user-select: none; }
   .time { min-width: 2.1em; font-variant-numeric: tabular-nums; }
   [data-phase='warning'] .time { color: var(--warning); }
   [data-phase='over'] { background: var(--over-background); color: var(--over-text); }
   button { all: unset; display: grid; place-items: center; width: .9em; height: .9em; border-radius: .2em; cursor: pointer; }
   button:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
-  button:focus-visible { outline: 2px solid currentColor; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .progress { position: absolute; inset: auto 0 0; height: .09em; background: currentColor; opacity: .75; transform-origin: left; }
+  [data-phase='warning'] .progress { background: var(--warning); }
+  [hidden] { display: none; }
   svg { width: .5em; height: .5em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   svg .solid { fill: currentColor; stroke-width: 1; }
 `;
@@ -51,8 +54,10 @@ export function createBar(host) {
   time.className = 'time';
   const toggle = document.createElement('button');
   const reset = document.createElement('button');
-  setIcon(reset, 'reset', 'Reset');
-  bar.append(time, toggle, reset);
+  setIcon(reset, 'reset', chrome.i18n.getMessage('reset'));
+  const progress = document.createElement('span');
+  progress.className = 'progress';
+  bar.append(time, toggle, reset, progress);
   root.append(bar);
 
   return {
@@ -73,11 +78,15 @@ export function createBar(host) {
       for (const [name, value] of Object.entries(variables)) bar.style.setProperty(name, value);
     },
     show(countdown, settings, now) {
-      const { text, phase } = readCountdown(countdown, settings, now);
-      time.textContent = text;
-      bar.dataset.phase = phase;
-      if (isRunning(countdown)) setIcon(toggle, 'pause', 'Pause');
-      else setIcon(toggle, 'start', 'Start');
+      const reading = readCountdown(countdown, settings, now);
+      time.textContent = reading.text;
+      bar.dataset.phase = reading.phase;
+      progress.style.scale = `${reading.progress} 1`;
+      progress.hidden = !settings.progress || settings.mode === 'clock';
+      toggle.hidden = reset.hidden = settings.mode === 'clock';
+      if (isRunning(countdown)) setIcon(toggle, 'pause', chrome.i18n.getMessage('pause'));
+      else setIcon(toggle, 'start', chrome.i18n.getMessage('start'));
+      return reading;
     },
   };
 }

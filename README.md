@@ -5,7 +5,9 @@
 
 # slides-speaker-timer
 
-`slides-speaker-timer` is a Chrome extension that shows a countdown over Google Slides while you present, with start, pause and reset buttons. It is drawn in the slideshow itself, so the people you share your screen with see it too.
+`slides-speaker-timer` is a Chrome extension that shows a countdown over Google Slides while you present, or over any web page you ask it to. It is drawn in the page itself, so the people you share your screen with see it too.
+
+Page: https://tools.azcode.tech/en/google-slides-timer/
 
 Five minutes per speaker by default. It turns yellow in the last minute, then red, and counts the time over. The duration, colours, font, size and position are yours to change.
 
@@ -17,7 +19,7 @@ Five minutes per speaker by default. It turns yellow in the last minute, then re
 2. Open `chrome://extensions` and turn on **Developer mode**, top right.
 3. Click **Load unpacked** and choose the `slides-speaker-timer` folder.
 
-The settings open by themselves. Start a slideshow in Google Slides: the timer is there, stopped at 5:00.
+The settings open by themselves, in English or in French. Start a slideshow in Google Slides: the timer is there, stopped at 5:00.
 
 To keep the settings one click away, open the puzzle icon in the Chrome toolbar and pin Slides Speaker Timer.
 
@@ -31,8 +33,20 @@ The extension is not on the Chrome Web Store yet, which is why Chrome asks for d
 | Go back to the full time | Click the second button. A running countdown starts again at once, for the next speaker |
 | Move the timer | Drag it by the time |
 | Change the duration or the look | Click the extension icon. Open slideshows follow at once |
+| Use it on another web page | Click the extension icon, then **Show or hide on this page** |
 
-Clicks on the timer never change slide. The countdown goes on when you change slide or leave the slideshow, and starts afresh when the tab is reloaded.
+| Shortcut | Windows, Linux, ChromeOS | Mac |
+|---|---|---|
+| Start or pause | Alt+Shift+S | ⌥⇧S |
+| Back to the full time | Alt+Shift+R | ⌥⇧R |
+| Add one minute | Alt+Shift+M | ⌥⇧M |
+| Show or hide, on any page | Alt+Shift+H | ⌥⇧H |
+
+Chrome lets you change them in `chrome://extensions/shortcuts`.
+
+Under **While presenting**, the settings also offer: time spent or the time of day instead of the time left, a start as soon as the timer shows, a fresh start at each slide, a sound at the end and a progress bar. All are off by default.
+
+Clicks on the timer never change slide. The countdown goes on when you change slide or leave the slideshow, and starts afresh when the tab is reloaded. The place you drag the timer to is kept.
 
 ## Make it yours
 
@@ -89,13 +103,17 @@ Brand: {
 | `extension/countdown.js` | The countdown: start, pause, reset, what to show |
 | `extension/settings.js` | Defaults, themes, validation, storage |
 | `extension/bar.js` | The timer as it is drawn, in the slideshow and in the previews |
-| `extension/timer.js` | Its place over the slideshow, clicks and drag |
+| `extension/timer.js` | Its place over the page, clicks, drag, shortcuts |
+| `extension/page.js` | Which tab gets the timer |
+| `extension/chime.js` | The sound at the end |
+| `extension/_locales` | Every text, in English and French |
 | `extension/settings.html` | The popup, also the options page |
 
 ### Permissions
 
 - `docs.google.com/presentation`: to draw the timer over the slideshow.
-- `scripting`: to start in the decks already open at install time.
+- `activeTab`: to draw it on another page, only when you click the icon or press the shortcut there.
+- `scripting`: to start in the decks already open at install time, and on the page you asked for.
 - `storage`: to keep your settings. Chrome syncs them between your computers if you turned sync on.
 
 The extension does not read the content of your slides, makes no request and has no analytics.
@@ -111,17 +129,17 @@ npm test
 
 ## Result
 
-22 tests on 27 December 2026: 10 on the countdown and the settings, 12 in Chromium with the extension loaded. The browser tests cover the buttons, the drag, full screen, each setting, and an install while a deck is open.
+40 tests on 27 December 2026: 16 on the countdown, the settings and the texts, 24 in Chromium with the extension loaded. The browser tests cover the buttons, the shortcuts, the drag, full screen, each setting, the sound, another web page, and an install while a deck is open.
 
-They run on a page that stands in for Google Slides. The same day the timer was also checked by script on a real Google Slides deck in full screen, on macOS: start, pause, reset, drag, change of slide, change of look and exit.
+They run on a page that stands in for Google Slides. The same day the timer was also checked by script on a real Google Slides deck, on macOS: start, pause, reset, one more minute, hide, time spent, and a fresh start at each slide. The popup button was checked on a GitHub page.
 
 ## Limits
 
-- Google Slides only, in a browser that runs Chrome extensions.
+- In a browser that runs Chrome extensions, on a computer. It cannot be drawn over Keynote, the PowerPoint app or Chrome's own pages.
+- Outside Google Slides, a video or a frame put in full screen can cover it.
 - Google can change the slideshow at any time. If the timer stops showing, [open an issue](https://github.com/monsiaz/slides-speaker-timer/issues/new/choose).
-- One countdown for the whole deck, not one per slide.
-- No sound at the end.
-- Presenter view has not been tested.
+- One duration for the whole deck, not one per slide.
+- In presenter view the timer is in the slideshow window, not in the presenter window. The shortcuts work from both.
 
 ## Licence
 

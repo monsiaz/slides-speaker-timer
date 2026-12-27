@@ -1,0 +1,181 @@
+{
+  "name": {
+    "message": "Slides Speaker Timer : minuteur pour Google Slides"
+  },
+  "shortName": {
+    "message": "Slides Speaker Timer"
+  },
+  "description": {
+    "message": "Un compte à rebours sur Google Slides ou toute page web : pause, remise à zéro, raccourcis, son. Gratuit, sans compte ni données."
+  },
+  "start": {
+    "message": "Démarrer"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "reset": {
+    "message": "Remettre à zéro"
+  },
+  "commandToggle": {
+    "message": "Démarrer ou mettre en pause"
+  },
+  "commandReset": {
+    "message": "Revenir au temps complet"
+  },
+  "commandAddMinute": {
+    "message": "Ajouter une minute"
+  },
+  "commandHide": {
+    "message": "Afficher ou masquer, sur toute page"
+  },
+  "intro": {
+    "message": "Lancez un diaporama : le minuteur est là."
+  },
+  "speaking": {
+    "message": "En cours"
+  },
+  "warning": {
+    "message": "Alerte"
+  },
+  "overTime": {
+    "message": "Dépassé"
+  },
+  "timePerSpeaker": {
+    "message": "Temps par personne"
+  },
+  "mode": {
+    "message": "Afficher"
+  },
+  "modeCountdown": {
+    "message": "Temps restant"
+  },
+  "modeStopwatch": {
+    "message": "Temps écoulé"
+  },
+  "modeClock": {
+    "message": "Heure"
+  },
+  "otherMinutes": {
+    "message": "Autre, en minutes"
+  },
+  "warningSeconds": {
+    "message": "Alerte, secondes avant la fin"
+  },
+  "whilePresenting": {
+    "message": "Pendant la présentation"
+  },
+  "autostart": {
+    "message": "Démarrer dès l'affichage"
+  },
+  "sound": {
+    "message": "Son à la fin du temps"
+  },
+  "progress": {
+    "message": "Barre de progression"
+  },
+  "theme": {
+    "message": "Thème"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "topRight": {
+    "message": "En haut à droite"
+  },
+  "topLeft": {
+    "message": "En haut à gauche"
+  },
+  "bottomRight": {
+    "message": "En bas à droite"
+  },
+  "bottomLeft": {
+    "message": "En bas à gauche"
+  },
+  "size": {
+    "message": "Taille"
+  },
+  "ownLook": {
+    "message": "Vos couleurs et votre police"
+  },
+  "background": {
+    "message": "Fond"
+  },
+  "text": {
+    "message": "Texte"
+  },
+  "textWarning": {
+    "message": "Texte, alerte"
+  },
+  "backgroundOver": {
+    "message": "Fond, temps dépassé"
+  },
+  "textOver": {
+    "message": "Texte, temps dépassé"
+  },
+  "font": {
+    "message": "Police"
+  },
+  "radius": {
+    "message": "Coins arrondis"
+  },
+  "shortcuts": {
+    "message": "Raccourcis clavier"
+  },
+  "changeShortcuts": {
+    "message": "Modifier les raccourcis"
+  },
+  "noShortcut": {
+    "message": "Non défini"
+  },
+  "help": {
+    "message": "Aide"
+  },
+  "support": {
+    "message": "Question ou problème"
+  },
+  "helpUrl": {
+    "message": "https://tools.azcode.tech/minuteur-google-slides/#aide"
+  },
+  "supportUrl": {
+    "message": "https://tools.azcode.tech/minuteur-google-slides/#support"
+  },
+  "restore": {
+    "message": "Réinitialiser"
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "themeNight": {
+    "message": "Nuit"
+  },
+  "themePaper": {
+    "message": "Papier"
+  },
+  "themeOcean": {
+    "message": "Océan"
+  },
+  "themeForest": {
+    "message": "Forêt"
+  },
+  "themeContrast": {
+    "message": "Contraste"
+  },
+  "notSaved": {
+    "message": "Non enregistré : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "onThisPage": {
+    "message": "Afficher ou masquer sur cette page"
+  },
+  "notOnThisPage": {
+    "message": "Chrome ne le permet pas sur cette page"
+  },
+  "eachSlide": {
+    "message": "Repartir à chaque diapo (Google Slides)"
+  }
+}

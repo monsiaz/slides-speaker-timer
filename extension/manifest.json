@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Slides Speaker Timer",
-  "version": "0.1.0",
-  "description": "A countdown over Google Slides while you present, with start, pause and reset buttons. Colours, font, size and corner are yours.",
-  "homepage_url": "https://github.com/monsiaz/slides-speaker-timer",
+  "name": "__MSG_name__",
+  "version": "0.2.0",
+  "description": "__MSG_description__",
+  "homepage_url": "https://tools.azcode.tech/en/google-slides-timer/",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "scripting"],
+  "permissions": ["storage", "scripting", "activeTab"],
   "host_permissions": ["https://docs.google.com/presentation/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "icons": {
     "16": "icons/16.png",
@@ -16,7 +17,7 @@
     "128": "icons/128.png"
   },
   "action": {
-    "default_title": "Slides Speaker Timer",
+    "default_title": "__MSG_shortName__",
     "default_popup": "settings.html"
   },
   "options_ui": {
@@ -31,8 +32,35 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["timer.js", "bar.js", "countdown.js", "settings.js"],
-      "matches": ["https://docs.google.com/*"]
+      "resources": ["timer.js", "bar.js", "countdown.js", "chime.js", "settings.js"],
+      "matches": ["<all_urls>"]
     }
-  ]
+  ],
+  "default_locale": "en",
+  "commands": {
+    "toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "__MSG_commandToggle__"
+    },
+    "reset": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "__MSG_commandReset__"
+    },
+    "add-minute": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "__MSG_commandAddMinute__"
+    },
+    "hide": {
+      "suggested_key": {
+        "default": "Alt+Shift+H"
+      },
+      "description": "__MSG_commandHide__"
+    }
+  }
 }
