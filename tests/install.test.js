@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-
-const EXTENSION = fileURLToPath(new URL('../extension', import.meta.url));
-const SLIDESHOW = readFileSync(new URL('fixtures/slideshow.html', import.meta.url), 'utf8');
+import { EXTENSION, serveDecks } from './browser.js';
 
 test('works right after the install in a deck that was already open', async (t) => {
   const browser = await chromium.launchPersistentContext('', {
@@ -14,9 +10,7 @@ test('works right after the install in a deck that was already open', async (t) 
     args: ['--enable-unsafe-extension-debugging'],
   });
   t.after(() => browser.close());
-  await browser.route('https://docs.google.com/**', (route) =>
-    route.fulfill({ contentType: 'text/html', body: SLIDESHOW }),
-  );
+  await serveDecks(browser);
   const deck = await browser.newPage();
   await deck.goto('https://docs.google.com/presentation/d/test/present');
   assert.equal(await deck.locator('slides-speaker-timer').count(), 0);

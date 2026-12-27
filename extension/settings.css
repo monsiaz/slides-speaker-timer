@@ -15,7 +15,7 @@
 body {
   width: 400px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 16px 20px;
   background: var(--page);
   color: var(--ink);
   font: 14px / 1.4 system-ui, sans-serif;
@@ -51,7 +51,7 @@ footer {
   justify-content: space-between;
   gap: 8px;
   margin: 0 -20px;
-  padding: 14px 20px 10px;
+  padding: 10px 20px 8px;
   background: var(--slide);
 }
 
@@ -71,7 +71,7 @@ figcaption {
 
 fieldset {
   margin: 0;
-  padding: 14px 0 6px;
+  padding: 12px 0 4px;
   border: 0;
   border-bottom: 1px solid var(--line);
 }
@@ -93,7 +93,7 @@ label {
 }
 
 label > :first-child {
-  margin-left: auto;
+  margin-right: auto;
 }
 
 input,
@@ -139,6 +139,30 @@ input:invalid {
   border-color: #c62a1f;
 }
 
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+h2 {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  margin: 10px 0 12px;
+}
+
+dd {
+  margin: 0;
+  color: var(--quiet);
+}
+
 output {
   width: 44px;
   color: var(--quiet);
@@ -147,6 +171,14 @@ output {
 
 button {
   cursor: pointer;
+}
+
+#on-this-page:not([hidden]) {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .choices {
@@ -167,7 +199,7 @@ button {
 }
 
 details {
-  padding: 12px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
 }
 

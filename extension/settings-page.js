@@ -1,12 +1,23 @@
 import { createBar } from './bar.js';
-import { DEFAULTS, THEMES, isValid, loadSettings, withDefaults } from './settings.js';
+import { freshCountdown } from './countdown.js';
+import { showOrHide } from './page.js';
+import { DEFAULTS, THEMES, forgetPlace, isValid, loadSettings, withDefaults } from './settings.js';
 
 const PREVIEW_SIZE = 24;
+const SHORTCUTS_PAGE = 'chrome://extensions/shortcuts';
+
+const message = chrome.i18n.getMessage;
+
+document.documentElement.lang = chrome.i18n.getUILanguage();
+for (const element of document.querySelectorAll('[data-text]')) element.textContent = message(element.dataset.text);
+document.querySelector('#help').href = message('helpUrl');
+document.querySelector('#support').href = message('supportUrl');
 
 const form = document.querySelector('form');
 const themes = document.querySelector('#themes');
 const durations = document.querySelector('#durations');
 const status = document.querySelector('[role=status]');
+const onThisPage = document.querySelector('#on-this-page');
 const previews = [...document.querySelectorAll('.preview')].map((host) => ({
   view: createBar(host),
   phase: host.dataset.phase,
@@ -18,7 +29,15 @@ const spentBy = {
   over: ({ minutes }) => minutes * 60 + 15,
 };
 
-const readField = (field) => (['number', 'range'].includes(field.type) ? field.valueAsNumber : field.value.trim());
+function readField(field) {
+  if (field.type === 'checkbox') return field.checked;
+  return ['number', 'range'].includes(field.type) ? field.valueAsNumber : field.value.trim();
+}
+
+function writeField(field, value) {
+  if (field.type === 'checkbox') field.checked = value;
+  else field.value = value;
+}
 
 const themeOf = (settings) =>
   Object.keys(THEMES).find((name) =>
@@ -28,7 +47,7 @@ const themeOf = (settings) =>
 function showPreviews(settings) {
   for (const { view, phase } of previews) {
     view.paint({ ...settings, size: PREVIEW_SIZE });
-    view.show({ elapsed: spentBy[phase](settings) * 1000, since: null }, settings, 0);
+    view.show({ ...freshCountdown(), elapsed: spentBy[phase](settings) * 1000 }, settings, Date.now());
   }
   const current = themeOf(settings);
   for (const button of themes.children) button.setAttribute('aria-pressed', String(button.value === current));
@@ -39,16 +58,16 @@ function showPreviews(settings) {
 }
 
 function fillForm(settings) {
-  for (const [name, value] of Object.entries(settings)) form.elements[name].value = value;
+  for (const [name, value] of Object.entries(settings)) writeField(form.elements[name], value);
   showPreviews(settings);
 }
 
 async function save(changes) {
   try {
     await chrome.storage.sync.set(changes);
-    status.textContent = 'Saved';
+    status.textContent = message('saved');
   } catch (error) {
-    status.textContent = `Not saved: ${error.message}`;
+    status.textContent = message('notSaved', error.message);
   }
 }
 
@@ -68,7 +87,7 @@ for (const [name, colours] of Object.entries(THEMES)) {
   const button = document.createElement('button');
   button.type = 'button';
   button.value = name;
-  button.textContent = name;
+  button.textContent = message(`theme${name}`);
   button.style.background = colours.background;
   button.style.color = colours.text;
   button.addEventListener('click', () => {
@@ -84,12 +103,43 @@ durations.addEventListener('click', ({ target }) => {
   saveForm();
 });
 
+// The popup has no tab of its own; the options page does, and there is no other page to act on.
+async function offerThisPage() {
+  if (await chrome.tabs.getCurrent()) return;
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  onThisPage.hidden = false;
+  document.querySelector('#intro').hidden = true;
+  onThisPage.addEventListener('click', async () => {
+    try {
+      await showOrHide(tab);
+      window.close();
+    } catch {
+      status.textContent = message('notOnThisPage');
+    }
+  });
+}
+
 form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('change', saveForm);
 form.addEventListener('input', showForm);
+form.elements.corner.addEventListener('change', forgetPlace);
 document.querySelector('#restore').addEventListener('click', () => {
   fillForm(DEFAULTS);
   save(DEFAULTS);
+  forgetPlace();
 });
 
+for (const { description, shortcut } of await chrome.commands.getAll()) {
+  if (!description) continue;
+  const name = document.createElement('dt');
+  name.textContent = description;
+  const keys = document.createElement('dd');
+  keys.textContent = shortcut || message('noShortcut');
+  document.querySelector('#shortcuts').append(name, keys);
+}
+document
+  .querySelector('#change-shortcuts')
+  .addEventListener('click', () => chrome.tabs.create({ url: SHORTCUTS_PAGE }));
+
 fillForm(await loadSettings());
+offerThisPage();

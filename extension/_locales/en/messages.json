@@ -1,0 +1,181 @@
+{
+  "name": {
+    "message": "Slides Speaker Timer: countdown for Google Slides"
+  },
+  "shortName": {
+    "message": "Slides Speaker Timer"
+  },
+  "description": {
+    "message": "A countdown over Google Slides or any web page: start, pause, reset, shortcuts, sound, your colours. Free, no account, no data."
+  },
+  "start": {
+    "message": "Start"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "commandToggle": {
+    "message": "Start or pause"
+  },
+  "commandReset": {
+    "message": "Back to the full time"
+  },
+  "commandAddMinute": {
+    "message": "Add one minute"
+  },
+  "commandHide": {
+    "message": "Show or hide the timer, on any page"
+  },
+  "intro": {
+    "message": "Start a Google Slides slideshow: the timer is there."
+  },
+  "speaking": {
+    "message": "Speaking"
+  },
+  "warning": {
+    "message": "Warning"
+  },
+  "overTime": {
+    "message": "Over time"
+  },
+  "timePerSpeaker": {
+    "message": "Time per speaker"
+  },
+  "mode": {
+    "message": "Show"
+  },
+  "modeCountdown": {
+    "message": "Time left"
+  },
+  "modeStopwatch": {
+    "message": "Time spent"
+  },
+  "modeClock": {
+    "message": "Clock"
+  },
+  "otherMinutes": {
+    "message": "Other, in minutes"
+  },
+  "warningSeconds": {
+    "message": "Warning, seconds before the end"
+  },
+  "whilePresenting": {
+    "message": "While presenting"
+  },
+  "autostart": {
+    "message": "Start as soon as it shows"
+  },
+  "sound": {
+    "message": "Sound when the time is up"
+  },
+  "progress": {
+    "message": "Progress bar"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "topRight": {
+    "message": "Top right"
+  },
+  "topLeft": {
+    "message": "Top left"
+  },
+  "bottomRight": {
+    "message": "Bottom right"
+  },
+  "bottomLeft": {
+    "message": "Bottom left"
+  },
+  "size": {
+    "message": "Size"
+  },
+  "ownLook": {
+    "message": "Your own colours and font"
+  },
+  "background": {
+    "message": "Background"
+  },
+  "text": {
+    "message": "Text"
+  },
+  "textWarning": {
+    "message": "Text, warning"
+  },
+  "backgroundOver": {
+    "message": "Background, over time"
+  },
+  "textOver": {
+    "message": "Text, over time"
+  },
+  "font": {
+    "message": "Font"
+  },
+  "radius": {
+    "message": "Rounded corners"
+  },
+  "shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "changeShortcuts": {
+    "message": "Change the shortcuts"
+  },
+  "noShortcut": {
+    "message": "Not set"
+  },
+  "help": {
+    "message": "Help"
+  },
+  "support": {
+    "message": "Ask or report"
+  },
+  "helpUrl": {
+    "message": "https://tools.azcode.tech/en/google-slides-timer/#help"
+  },
+  "supportUrl": {
+    "message": "https://tools.azcode.tech/en/google-slides-timer/#support"
+  },
+  "restore": {
+    "message": "Restore defaults"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "themeNight": {
+    "message": "Night"
+  },
+  "themePaper": {
+    "message": "Paper"
+  },
+  "themeOcean": {
+    "message": "Ocean"
+  },
+  "themeForest": {
+    "message": "Forest"
+  },
+  "themeContrast": {
+    "message": "Contrast"
+  },
+  "notSaved": {
+    "message": "Not saved: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "onThisPage": {
+    "message": "Show or hide on this page"
+  },
+  "notOnThisPage": {
+    "message": "Chrome does not allow it on this page"
+  },
+  "eachSlide": {
+    "message": "Start again at each slide (Google Slides)"
+  }
+}
