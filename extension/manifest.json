@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Slides Speaker Timer",
+  "version": "0.1.0",
+  "description": "A countdown over Google Slides while you present, with start, pause and reset buttons. Colours, font, size and corner are yours.",
+  "homepage_url": "https://github.com/monsiaz/slides-speaker-timer",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://docs.google.com/presentation/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Slides Speaker Timer",
+    "default_popup": "settings.html"
+  },
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/presentation/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["timer.js", "bar.js", "countdown.js", "settings.js"],
+      "matches": ["https://docs.google.com/*"]
+    }
+  ]
+}

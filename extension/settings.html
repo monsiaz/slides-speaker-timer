@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Slides Speaker Timer</title>
+    <link rel="stylesheet" href="settings.css">
+    <script type="module" src="settings-page.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icons/48.png" alt="" width="28" height="28">
+      <div>
+        <h1>Slides Speaker Timer</h1>
+        <p>Start a slideshow in Google Slides: the timer is there.</p>
+      </div>
+    </header>
+
+    <div class="previews">
+      <figure><div class="preview" data-phase="calm"></div><figcaption>Speaking</figcaption></figure>
+      <figure><div class="preview" data-phase="warning"></div><figcaption>Warning</figcaption></figure>
+      <figure><div class="preview" data-phase="over"></div><figcaption>Over time</figcaption></figure>
+    </div>
+
+    <form>
+      <fieldset>
+        <legend>Time per speaker</legend>
+        <div class="choices" id="durations">
+          <button type="button" value="3">3 min</button>
+          <button type="button" value="5">5 min</button>
+          <button type="button" value="10">10 min</button>
+          <button type="button" value="15">15 min</button>
+        </div>
+        <label>Other, in minutes <input type="number" name="minutes" min="0.5" max="180" step="0.5" required></label>
+        <label>Warning, seconds before the end <input type="number" name="warningSeconds" min="0" max="3600" step="1" required></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Theme</legend>
+        <div class="choices" id="themes"></div>
+        <label>Position
+          <select name="corner">
+            <option value="top-right">Top right</option>
+            <option value="top-left">Top left</option>
+            <option value="bottom-right">Bottom right</option>
+            <option value="bottom-left">Bottom left</option>
+          </select>
+        </label>
+        <label>Size <input type="range" name="size" min="20" max="120"><output></output></label>
+      </fieldset>
+
+      <details>
+        <summary>Your own colours and font</summary>
+        <label>Background <input type="color" name="background"></label>
+        <label>Text <input type="color" name="text"></label>
+        <label>Text, warning <input type="color" name="warning"></label>
+        <label>Background, over time <input type="color" name="overBackground"></label>
+        <label>Text, over time <input type="color" name="overText"></label>
+        <label>Font <input type="text" name="font" list="fonts" maxlength="60" pattern="[\p{L}\p{N} \-]+" required></label>
+        <label>Rounded corners <input type="range" name="radius" min="0" max="60"><output></output></label>
+      </details>
+    </form>
+
+    <footer>
+      <nav>
+        <a href="https://github.com/monsiaz/slides-speaker-timer#readme" target="_blank">Help</a>
+        <a href="https://github.com/monsiaz/slides-speaker-timer/issues/new/choose" target="_blank">Ask or report</a>
+      </nav>
+      <span role="status"></span>
+      <button type="button" id="restore">Restore defaults</button>
+    </footer>
+
+    <datalist id="fonts">
+      <option value="Arial Narrow"></option>
+      <option value="Helvetica Neue"></option>
+      <option value="Avenir Next"></option>
+      <option value="Segoe UI"></option>
+      <option value="Roboto"></option>
+      <option value="Georgia"></option>
+      <option value="Menlo"></option>
+      <option value="Consolas"></option>
+    </datalist>
+  </body>
+</html>

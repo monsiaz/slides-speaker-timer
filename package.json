@@ -1,0 +1,26 @@
+{
+  "name": "slides-speaker-timer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension: a countdown over Google Slides while you present, with start, pause and reset buttons.",
+  "license": "MIT",
+  "author": "Simon Azoulay (https://azcode.tech)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monsiaz/slides-speaker-timer.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --test tests/countdown.test.js tests/settings.test.js",
+    "test:browser": "node --test tests/extension.test.js tests/install.test.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "playwright": "^1.60.0"
+  }
+}
