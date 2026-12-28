@@ -111,9 +111,14 @@ test('changing the look does not stop a running countdown', async () => {
   await button(deck, 'Pause').waitFor();
 });
 
-test('an invalid value is not saved', async () => {
+test('an invalid value is not saved and shows an inline error', async () => {
   const settings = await extension.openSettings();
   await settings.getByLabel('Other, in minutes').fill('0');
+  await settings.locator('#minutes-error').waitFor();
+  assert.match(await settings.locator('#minutes-error').textContent(), /0\.5.*180/);
+  await settings.getByLabel('Warning, seconds before the end').fill('4000');
+  await settings.locator('#warningSeconds-error').waitFor();
+  assert.match(await settings.locator('#warningSeconds-error').textContent(), /0.*3600/);
   await settings.getByText('Your own colours and font').click();
   await settings.getByLabel('Font').fill('x"; color: red');
   await settings.getByLabel('Position').selectOption('top-left');
@@ -121,7 +126,30 @@ test('an invalid value is not saved', async () => {
   const stored = await settings.evaluate(() => chrome.storage.sync.get());
   assert.equal(stored.corner, 'top-left');
   assert.notEqual(stored.minutes, 0);
+  assert.notEqual(stored.warningSeconds, 4000);
   assert.notEqual(stored.font, 'x"; color: red');
+  await settings.waitForTimeout(2200);
+  assert.equal(await settings.locator('footer [role="status"]').textContent(), '');
+});
+
+test('dragging on a narrow window with large text never produces NaN', async () => {
+  const settings = await extension.openSettings();
+  await settings.getByLabel('Position').selectOption('top-left');
+  await settings.getByLabel('Size').fill('120');
+  await saved(settings);
+  await deck.setViewportSize({ width: 320, height: 140 });
+  const timeBox = await deck.locator('slides-speaker-timer .time').boundingBox();
+  const grabX = timeBox.x + 20;
+  const grabY = timeBox.y + 20;
+  await deck.mouse.move(grabX, grabY);
+  await deck.mouse.down();
+  await deck.mouse.move(grabX + 30, grabY + 20, { steps: 3 });
+  await deck.mouse.up();
+  await deck.waitForTimeout(150);
+  const { place } = await settings.evaluate(() => chrome.storage.local.get('place'));
+  assert.equal(Number.isFinite(place.x), true);
+  assert.equal(Number.isFinite(place.y), true);
+  assert.equal(await deck.locator('slides-speaker-timer').isVisible(), true);
 });
 
 test('restores the defaults', async () => {

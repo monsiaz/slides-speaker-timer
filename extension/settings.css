@@ -135,8 +135,19 @@ input[type="color"] {
   background: none;
 }
 
-input:invalid {
+input:invalid,
+input[aria-invalid="true"] {
   border-color: #c62a1f;
+}
+
+.field-error {
+  margin: 0 0 6px;
+  color: light-dark(#c62a1f, #ff6b60);
+  font-size: 12px;
+}
+
+[role="status"].error {
+  color: light-dark(#c62a1f, #ff6b60);
 }
 
 input[type="checkbox"] {

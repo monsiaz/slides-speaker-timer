@@ -19,7 +19,7 @@ const durations = document.querySelector('#durations');
 const status = document.querySelector('[role=status]');
 const onThisPage = document.querySelector('#on-this-page');
 const previews = [...document.querySelectorAll('.preview')].map((host) => ({
-  view: createBar(host),
+  view: createBar(host, { preview: true }),
   phase: host.dataset.phase,
 }));
 
@@ -54,20 +54,52 @@ function showPreviews(settings) {
   for (const button of durations.children)
     button.setAttribute('aria-pressed', String(Number(button.value) === settings.minutes));
   for (const output of form.querySelectorAll('output'))
-    output.value = `${settings[output.previousElementSibling.name]} px`;
+    output.value = `${settings[output.previousElementSibling.name]}${output.dataset.unit ?? ' px'}`;
+}
+
+const VALIDATED_FIELDS = [
+  ['minutes', message('invalidMinutes')],
+  ['warningSeconds', message('invalidWarningSeconds')],
+];
+
+function validateFields() {
+  for (const [name, errorText] of VALIDATED_FIELDS) {
+    const field = form.elements[name];
+    const error = document.querySelector(`#${name}-error`);
+    const valid = isValid(name, readField(field));
+    error.hidden = valid;
+    error.textContent = valid ? '' : errorText;
+    field.setAttribute('aria-invalid', String(!valid));
+    if (valid) field.removeAttribute('aria-describedby');
+    else field.setAttribute('aria-describedby', error.id);
+  }
 }
 
 function fillForm(settings) {
   for (const [name, value] of Object.entries(settings)) writeField(form.elements[name], value);
+  validateFields();
   showPreviews(settings);
+}
+
+let statusTimer;
+
+function setStatus(text, { isError = false, transient = false } = {}) {
+  clearTimeout(statusTimer);
+  status.textContent = text;
+  status.classList.toggle('error', isError);
+  if (transient) {
+    statusTimer = setTimeout(() => {
+      status.textContent = '';
+    }, 2000);
+  }
 }
 
 async function save(changes) {
   try {
     await chrome.storage.sync.set(changes);
-    status.textContent = message('saved');
+    setStatus(message('saved'), { transient: true });
   } catch (error) {
-    status.textContent = message('notSaved', error.message);
+    setStatus(message('notSaved', error.message), { isError: true });
   }
 }
 
@@ -76,10 +108,15 @@ function readForm() {
   return Object.fromEntries(entered.filter(([name, value]) => isValid(name, value)));
 }
 
-const showForm = () => showPreviews(withDefaults(readForm()));
+function showForm() {
+  validateFields();
+  showPreviews(withDefaults(readForm()));
+}
 
-function saveForm() {
+function saveForm(event) {
   showForm();
+  const target = event?.target;
+  if (target?.name && target.name in DEFAULTS && !isValid(target.name, readField(target))) return;
   return save(readForm());
 }
 
@@ -114,7 +151,7 @@ async function offerThisPage() {
       await showOrHide(tab);
       window.close();
     } catch {
-      status.textContent = message('notOnThisPage');
+      setStatus(message('notOnThisPage'), { isError: true });
     }
   });
 }

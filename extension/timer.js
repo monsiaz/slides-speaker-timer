@@ -7,16 +7,19 @@ const MARGIN = '16px';
 const HOST_STYLE = 'position: fixed; margin: 0; padding: 0; border: 0; background: none; overflow: visible;';
 const POINTER_EVENTS = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'contextmenu'];
 
-const isDeck = location.host === 'docs.google.com' && location.pathname.startsWith('/presentation/');
+const isDeck = () => location.host === 'docs.google.com' && location.pathname.startsWith('/presentation/');
 
 // Outside Google Slides the timer is only on a page where it was asked for.
 const isPresenting = () =>
-  !isDeck ||
+  !isDeck() ||
   location.pathname.endsWith('/present') ||
   document.fullscreenElement !== null ||
   document.querySelector('.punch-full-screen-element, .punch-present-iframe') !== null;
 
-const slideInAddress = () => new URLSearchParams(location.search).get('slide');
+export const slideFromAddress = (search, hash) =>
+  new URLSearchParams(hash.slice(1)).get('slide') ?? new URLSearchParams(search).get('slide');
+
+const slideInAddress = () => slideFromAddress(location.search, location.hash);
 
 function moveToCorner(host, corner) {
   const [vertical, horizontal] = corner.split('-');
@@ -34,6 +37,8 @@ function moveToPlace(host, { x, y }) {
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 
+export const dragFraction = (position, freeSpace) => (freeSpace <= 0 ? 0 : clamp(position / freeSpace));
+
 // Google Slides goes to the next slide on any click that reaches the page.
 function keepClicksFromSlides(host) {
   for (const type of POINTER_EVENTS) host.addEventListener(type, (event) => event.stopPropagation());
@@ -48,8 +53,8 @@ function makeDraggable(host, bar) {
     let place = null;
     const drag = ({ clientX, clientY }) => {
       place = {
-        x: clamp((box.left + clientX - event.clientX) / (innerWidth - box.width)),
-        y: clamp((box.top + clientY - event.clientY) / (innerHeight - box.height)),
+        x: dragFraction(box.left + clientX - event.clientX, innerWidth - box.width),
+        y: dragFraction(box.top + clientY - event.clientY, innerHeight - box.height),
       };
       moveToPlace(host, place);
     };
@@ -107,11 +112,19 @@ export async function mountTimer() {
   };
   const follow = () => {
     const presenting = isPresenting();
+    if (!presenting && wasPresenting && settings.autostart) {
+      countdown = freshCountdown();
+      show();
+    }
     if (presenting && !wasPresenting && settings.autostart && isFresh(countdown)) change(toggleCountdown);
     wasPresenting = presenting;
-    if (slide !== slideInAddress()) {
-      slide = slideInAddress();
-      if (presenting && settings.eachSlide) change(resetCountdown);
+    const nextSlide = slideInAddress();
+    if (slide !== nextSlide) {
+      slide = nextSlide;
+      if (presenting && settings.eachSlide) {
+        change(resetCountdown);
+        if (settings.autostart && !isRunning(countdown)) change(toggleCountdown);
+      }
     }
     followSlideshow(host, isHidden);
   };
@@ -136,6 +149,8 @@ export async function mountTimer() {
 
   view.toggle.addEventListener('click', actions.toggle);
   view.reset.addEventListener('click', actions.reset);
+  view.addMinute.addEventListener('click', actions['add-minute']);
+  view.hide.addEventListener('click', actions.hide);
   chrome.runtime.onMessage.addListener((command, _sender, answer) => {
     if (isPresenting()) actions[command]();
     answer(isPresenting());

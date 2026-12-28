@@ -34,7 +34,9 @@
           <button type="button" value="15">15 min</button>
         </div>
         <label><span data-text="otherMinutes"></span> <input type="number" name="minutes" min="0.5" max="180" step="0.5" required></label>
+        <p class="field-error" id="minutes-error" role="alert" hidden></p>
         <label><span data-text="warningSeconds"></span> <input type="number" name="warningSeconds" min="0" max="3600" step="1" required></label>
+        <p class="field-error" id="warningSeconds-error" role="alert" hidden></p>
       </fieldset>
 
       <fieldset>
@@ -48,7 +50,7 @@
             <option value="bottom-left" data-text="bottomLeft"></option>
           </select>
         </label>
-        <label><span data-text="size"></span> <input type="range" name="size" min="20" max="120"><output></output></label>
+        <label><span data-text="size"></span> <input type="range" name="size" min="20" max="120"><output data-unit=" px"></output></label>
       </fieldset>
 
       <details>
@@ -63,6 +65,7 @@
         <label><span data-text="autostart"></span> <input type="checkbox" name="autostart"></label>
         <label><span data-text="eachSlide"></span> <input type="checkbox" name="eachSlide"></label>
         <label><span data-text="sound"></span> <input type="checkbox" name="sound"></label>
+        <label><span data-text="flash"></span> <input type="checkbox" name="flash"></label>
         <label><span data-text="progress"></span> <input type="checkbox" name="progress"></label>
         <h2 data-text="shortcuts"></h2>
         <dl id="shortcuts"></dl>
@@ -77,7 +80,8 @@
         <label><span data-text="backgroundOver"></span> <input type="color" name="overBackground"></label>
         <label><span data-text="textOver"></span> <input type="color" name="overText"></label>
         <label><span data-text="font"></span> <input type="text" name="font" list="fonts" maxlength="60" pattern="[\p{L}\p{N} \-]+" required></label>
-        <label><span data-text="radius"></span> <input type="range" name="radius" min="0" max="60"><output></output></label>
+        <label><span data-text="radius"></span> <input type="range" name="radius" min="0" max="60"><output data-unit=" px"></output></label>
+        <label><span data-text="opacity"></span> <input type="range" name="opacity" min="40" max="100" step="5"><output data-unit="%"></output></label>
       </details>
     </form>
 

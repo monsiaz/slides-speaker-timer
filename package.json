@@ -1,6 +1,6 @@
 {
   "name": "slides-speaker-timer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Chrome extension: a countdown over Google Slides while you present, with shortcuts, sound, a stopwatch and a clock.",
   "license": "MIT",
@@ -14,13 +14,16 @@
     "node": ">=20"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "pack": "node scripts/pack.mjs",
     "lint": "biome check .",
     "test": "npm run test:unit && npm run test:browser",
-    "test:unit": "node --test tests/countdown.test.js tests/settings.test.js tests/locales.test.js",
-    "test:browser": "node --test tests/extension.test.js tests/presenting.test.js tests/sound.test.js tests/install.test.js"
+    "test:unit": "node --test tests/countdown.test.js tests/settings.test.js tests/locales.test.js tests/timer.test.js",
+    "test:browser": "npm run build && node --test tests/extension.test.js tests/presenting.test.js tests/sound.test.js tests/install.test.js"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
+    "esbuild": "^0.28.2",
     "playwright": "^1.60.0"
   },
   "homepage": "https://tools.azcode.tech/en/google-slides-timer/"

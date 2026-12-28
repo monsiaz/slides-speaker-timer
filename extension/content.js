@@ -1,1 +1,3 @@
-import(chrome.runtime.getURL('timer.js')).then(({ mountTimer }) => mountTimer());
+import { mountTimer } from './timer.js';
+
+mountTimer();

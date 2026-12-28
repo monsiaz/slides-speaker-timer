@@ -177,5 +177,23 @@
   },
   "eachSlide": {
     "message": "Start again at each slide (Google Slides)"
+  },
+  "addMinute": {
+    "message": "Add one minute"
+  },
+  "hide": {
+    "message": "Hide timer"
+  },
+  "opacity": {
+    "message": "Opacity"
+  },
+  "flash": {
+    "message": "Flash when the time is up"
+  },
+  "invalidMinutes": {
+    "message": "Enter a number between 0.5 and 180."
+  },
+  "invalidWarningSeconds": {
+    "message": "Enter a number between 0 and 3600."
   }
 }

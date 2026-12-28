@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import { button, launchWithExtension, openDeck, time } from './browser.js';
+import { barStyle, button, launchWithExtension, openDeck, time } from './browser.js';
 
 let extension;
 let deck;
@@ -143,6 +143,63 @@ test('starts again at each slide when asked', async () => {
   await deck.evaluate(() => history.replaceState(null, '', '?slide=id.p3'));
   await deck.waitForTimeout(400);
   assert.match(await time(deck), /^(5:00|4:59)$/);
+});
+
+test('detects hash slide changes and starts paused timer when autostart is on', async () => {
+  await setOptions({ eachSlide: true, autostart: true });
+  await deck.evaluate(() => {
+    location.hash = '#slide=id.g1';
+  });
+  await deck.waitForTimeout(400);
+  await button(deck, 'Pause').click();
+  await button(deck, 'Start').waitFor();
+  await deck.evaluate(() => {
+    location.hash = '#slide=id.g2';
+  });
+  await button(deck, 'Pause').waitFor();
+  assert.match(await time(deck), /^(5:00|4:59)$/);
+});
+
+test('resets when leaving presentation mode with autostart on', async () => {
+  await setOptions({ autostart: true });
+  const editor = await openDeck(extension.browser, '/edit');
+  await editor.evaluate(() => {
+    const marker = document.createElement('div');
+    marker.className = 'punch-full-screen-element';
+    document.body.append(marker);
+  });
+  await button(editor, 'Pause').waitFor();
+  await editor.locator('slides-speaker-timer .time', { hasText: '4:58' }).waitFor();
+  await editor.evaluate(() => document.querySelector('.punch-full-screen-element').remove());
+  await timer(editor).waitFor({ state: 'hidden' });
+  await editor.evaluate(() => {
+    const marker = document.createElement('div');
+    marker.className = 'punch-full-screen-element';
+    document.body.append(marker);
+  });
+  await button(editor, 'Pause').waitFor();
+  assert.match(await time(editor), /^(5:00|4:59)$/);
+});
+
+test('bar exposes +1m and hide buttons on hover', async () => {
+  await timer(deck).locator('.bar').hover();
+  await button(deck, 'Add one minute').click();
+  assert.equal(await time(deck), '6:00');
+  await button(deck, 'Hide timer').click();
+  await timer(deck).waitFor({ state: 'hidden' });
+});
+
+test('applies opacity and flash settings', async () => {
+  const settings = await extension.openSettings();
+  await settings.getByText('While presenting').click();
+  await settings.getByLabel('Flash when the time is up').check();
+  await settings.getByText('Your own colours and font').click();
+  await settings.getByLabel('Opacity').fill('60');
+  await settings.waitForTimeout(300);
+  assert.equal(await barStyle(deck, 'opacity'), '0.6');
+  assert.equal(await timer(deck).locator('.bar').getAttribute('data-flash'), 'true');
+  const { opacity, flash } = await settings.evaluate(() => chrome.storage.sync.get());
+  assert.deepEqual({ opacity, flash }, { opacity: 60, flash: true });
 });
 
 test('shows on another web page when asked, and leaves again', async () => {

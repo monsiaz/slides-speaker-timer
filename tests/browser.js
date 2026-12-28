@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 // Chrome takes the language of the computer: a copy with English alone reads the same everywhere.
 function copyInEnglish() {
   const copy = mkdtempSync(join(tmpdir(), 'slides-speaker-timer-'));
-  cpSync(fileURLToPath(new URL('../extension', import.meta.url)), copy, { recursive: true });
+  cpSync(fileURLToPath(new URL('../dist/extension', import.meta.url)), copy, { recursive: true });
   rmSync(join(copy, '_locales/fr'), { recursive: true });
   // Stands for the access Chrome gives to the page in front when the icon is clicked.
   const manifest = JSON.parse(readFileSync(join(copy, 'manifest.json'), 'utf8'));

@@ -20,6 +20,14 @@ test('defaults and every theme are valid', () => {
     for (const [name, value] of Object.entries(colours)) assert.ok(isValid(name, value), `${name} ${value}`);
 });
 
+test('validates opacity range and flash boolean', () => {
+  for (const valid of [40, 65, 100]) assert.ok(isValid('opacity', valid), String(valid));
+  for (const invalid of [0, 39, 101, Number.NaN, '80']) assert.equal(isValid('opacity', invalid), false);
+  assert.equal(isValid('flash', true), true);
+  assert.equal(isValid('flash', false), true);
+  for (const invalid of [1, 'true', null]) assert.equal(isValid('flash', invalid), false);
+});
+
 const luminance = (hex) => {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;

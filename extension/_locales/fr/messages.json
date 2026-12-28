@@ -177,5 +177,23 @@
   },
   "eachSlide": {
     "message": "Repartir à chaque diapo (Google Slides)"
+  },
+  "addMinute": {
+    "message": "Ajouter une minute"
+  },
+  "hide": {
+    "message": "Masquer le minuteur"
+  },
+  "opacity": {
+    "message": "Opacité"
+  },
+  "flash": {
+    "message": "Clignoter à la fin du temps"
+  },
+  "invalidMinutes": {
+    "message": "Saisissez un nombre entre 0,5 et 180."
+  },
+  "invalidWarningSeconds": {
+    "message": "Saisissez un nombre entre 0 et 3600."
   }
 }
